@@ -1,0 +1,31 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Resolve Maven dependencies for offline use.
+    command: ./mvnw dependency:go-offline
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Compile, test, and package the application.
+    command: ./mvnw package
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+
+services:
+  spring-boot:
+    name: Spring Boot
+    description: Run the Spring Boot development server.
+    commands:
+      start: |
+        ona environment port open 8080 --admission creator_only --name "Spring Boot" --protocol http
+        ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.address=0.0.0.0
+      ready: curl --fail --silent http://localhost:8080/
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
