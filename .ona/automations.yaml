@@ -1,0 +1,30 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: ./mvnw dependency:go-offline
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: ./mvnw package
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  spring-boot:
+    name: Spring Boot
+    commands:
+      start: |
+        ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.address=0.0.0.0 &
+        app_pid=$!
+        gitpod environment port open 8080 --admission creator_only --name "Spring Boot"
+        wait "$app_pid"
+      ready: curl --fail --silent http://localhost:8080/ > /dev/null
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
