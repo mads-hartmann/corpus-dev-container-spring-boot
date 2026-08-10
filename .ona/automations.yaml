@@ -1,0 +1,31 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Download Maven dependencies and plugins for reproducible builds.
+    command: mvn dependency:go-offline
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Compile, test, and package the Spring Boot application.
+    command: mvn package
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+
+services:
+  spring-boot:
+    name: Spring Boot
+    description: Run the Spring Boot development server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 8080 --dont-wait --admission creator_only --name "Spring Boot"
+        mvn spring-boot:run -Dspring-boot.run.arguments=--server.address=0.0.0.0
+      ready: curl -fsS http://localhost:8080/
