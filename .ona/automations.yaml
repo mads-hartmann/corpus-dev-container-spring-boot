@@ -1,0 +1,31 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Download the Maven wrapper and project dependencies
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+    command: ./mvnw dependency:go-offline
+
+  build:
+    name: Build
+    description: Compile and test the Spring Boot application
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: ./mvnw package
+
+services:
+  spring-boot:
+    name: spring-boot
+    description: Run the Spring Boot development server
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        gitpod environment port open 8080 --admission creator_only --name spring-boot --protocol http
+        ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.address=0.0.0.0
+      ready: curl -fsS http://localhost:8080/
