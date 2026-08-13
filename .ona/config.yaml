@@ -1,0 +1,40 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Download Maven dependencies for the project
+    command: ./mvnw -B dependency:go-offline
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build application
+    description: Compile and package the Spring Boot application
+    command: ./mvnw -B package -DskipTests
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+  test:
+    name: Run tests
+    description: Run the Maven test suite
+    command: ./mvnw -B test
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: Spring Boot application
+    description: Run the Spring Boot development server
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 8080 --admission creator_only --name "Spring Boot application"
+        ./mvnw -B spring-boot:run
+      ready: curl -fsS http://localhost:8080/ >/dev/null
