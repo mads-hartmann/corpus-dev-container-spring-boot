@@ -1,0 +1,27 @@
+tasks:
+  install:
+    name: Install dependencies
+    command: ./mvnw -B dependency:go-offline
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build
+    command: ./mvnw -B package
+    dependsOn:
+      - install
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: Spring Boot app
+    commands:
+      start: |
+        ona environment port open 8080 --admission creator_only --name "Spring Boot app"
+        ./mvnw -B spring-boot:run
+      ready: curl -fsS http://localhost:8080/
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
